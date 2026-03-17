@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # 1. Veritabanı (PostgreSQL)
+  murekkep-db:
+    image: postgres:16-alpine
+    container_name: murekkep-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123 # Güçlü bir şifreyle değiştirin
+      POSTGRES_DB: murekkep_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - murekkep-db-data:/var/lib/postgresql/data
+
+  # 2. Backend (.NET 10 API)
+  murekkep-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: murekkep-backend
+    restart: unless-stopped
+    depends_on:
+      - murekkep-db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=murekkep-db;Port=5432;Database=murekkep_db;Username=postgres;Password=password123;
+      # Gemini API anahtarı gibi secret'ları buraya ekleyebilirsiniz
+      - Gemini__ApiKey=AIzaSyDoY4z7YeUvg_3tR9sv7YadPtCE1srAI20 
+    ports:
+      - "5022:8080"
+    volumes:
+      - ./backend/wwwroot/upload:/app/wwwroot/upload # Dosya yüklemeleri için kalıcı volume
+
+  # 3. Frontend (React + Nginx)
+  murekkep-ui:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: murekkep-frontend
+    restart: unless-stopped
+    depends_on:
+      - murekkep-api
+    ports:
+      - "80:80" # Hetzner üzerinde direkt 80 portundan yayın
+
+volumes:
+  murekkep-db-data:

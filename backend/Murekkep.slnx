@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Murekkep.Api/Murekkep.Api.csproj" />
+  <Project Path="Murekkep.Application/Murekkep.Application.csproj" />
+  <Project Path="Murekkep.Domain/Murekkep.Domain.csproj" />
+  <Project Path="Murekkep.Infrastructure/Murekkep.Infrastructure.csproj" />
+  <Project Path="Murekkep.Persistence/Murekkep.Persistence.csproj" />
+</Solution>
