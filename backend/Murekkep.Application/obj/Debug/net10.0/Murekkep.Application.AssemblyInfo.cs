@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Murekkep.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9ea3305b000f629f0cc91d35290cf6b58edf6b7f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Murekkep.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Murekkep.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
