@@ -28,8 +28,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174")
-              .AllowAnyHeader()
+        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://178.104.70.161")
+               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials(); // needed for refresh tokens via http-only cookie if we wanted, or just raw headers
     });
