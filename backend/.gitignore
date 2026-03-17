@@ -1,0 +1,14 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# Local IDE files
+.vs/
+*.user
+
+# Local config
+appsettings.Development.json
+appsettings.Local.json
+.env
