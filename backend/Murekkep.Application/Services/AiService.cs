@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Murekkep.Application.Interfaces;
 
 namespace Murekkep.Application.Services;
@@ -15,11 +16,16 @@ public class AiService : IAiService
 
     private readonly string _apiKey;
     private readonly HttpClient _httpClient;
+    private readonly ILogger<AiService> _logger;
 
-    public AiService(IConfiguration configuration, IHttpClientFactory httpClientFactory)
+    public AiService(
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory,
+        ILogger<AiService> logger)
     {
         _apiKey = configuration["Gemini:ApiKey"] ?? throw new ArgumentNullException("Gemini API Key missing");
         _httpClient = httpClientFactory.CreateClient();
+        _logger = logger;
     }
 
     public async Task<string> GetAiSuggestionAsync(string text, List<string> actions)
@@ -66,24 +72,44 @@ Metin:
             var response = await _httpClient.PostAsync(url, content);
 
             if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                _logger.LogError(
+                    "Gemini request failed. StatusCode: {StatusCode}. Response: {Response}",
+                    response.StatusCode,
+                    errorBody);
                 return FallbackMessage;
+            }
 
             var responseJson = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(responseJson);
+            try
+            {
+                using var doc = JsonDocument.Parse(responseJson);
 
-            var suggestedText = doc.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString();
+                var suggestedText = doc.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
+                    .GetString();
 
-            return string.IsNullOrWhiteSpace(suggestedText)
-                ? FallbackMessage
-                : suggestedText.Trim();
+                if (string.IsNullOrWhiteSpace(suggestedText))
+                {
+                    _logger.LogError("Gemini response had empty suggested text. Response: {Response}", responseJson);
+                    return FallbackMessage;
+                }
+
+                return suggestedText.Trim();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Gemini response parse failed. Response: {Response}", responseJson);
+                return FallbackMessage;
+            }
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Gemini request threw an exception before a valid response was returned.");
             return FallbackMessage;
         }
     }
